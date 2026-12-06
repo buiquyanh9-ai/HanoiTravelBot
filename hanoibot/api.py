@@ -19,7 +19,7 @@ from .i18n import DAYS, t
 from .pois import load_pois
 from .scheduler import schedule
 from .tools._http import peek
-from .tools.air import get_air
+from .tools.air import get_air, obs_age_hours
 from .tools.crowd import pct_at
 from .tools.weather import FORECAST_DAYS, daily_for_date, get_weather, hourly_for_date
 from .validator import validate
@@ -193,8 +193,12 @@ def weather(params: dict, now: datetime, session: dict | None) -> dict:
         out["now"] = {"temp": c["temp"], "feels_like": c["feels_like"], "humidity": c["humidity"],
                       "wind_kmh": c["wind_kmh"], "rain_mm": c["rain_mm"], "desc": c["desc"]}
         if air.get("aqi") is not None:
+            age = obs_age_hours(air.get("obs_time"), now)
             out["air"] = {"aqi": air["aqi"], "level": air.get("level"), "pm25": air.get("pm25"),
-                          "measured": bool(air.get("measured")), "time": str(air.get("obs_time") or "")[11:16]}
+                          "pm25_aqi": air.get("pm25_aqi"), "measured": bool(air.get("measured")),
+                          "time": str(air.get("obs_time") or "")[11:16],
+                          "age_h": round(age, 1) if age is not None else None,
+                          "stale": age is not None and age >= bot.AIR_STALE_HOURS}
     else:
         day = daily_for_date(wx, d.isoformat())
         if day:

@@ -26,7 +26,7 @@ from .llm import LLMError, chat_json
 from .pois import ALIASES, load_pois, mentioned_ids
 from .scheduler import schedule
 from .textutil import fold
-from .tools.air import get_air
+from .tools.air import get_air, obs_age_hours
 from .tools import traffic
 from .tools.crowd import get_crowd, level, pct_at
 from .tools.travel import matrix
@@ -419,6 +419,37 @@ def answer_hours(req: dict, now: datetime, news: dict | None = None) -> str:
     return "\n".join(lines)
 
 
+AIR_STALE_HOURS = 2
+
+
+def air_line(a: dict, now: datetime, lang: str) -> str:
+    """Dòng chất lượng không khí. PM2.5 của WAQI đã quy đổi từ chỉ số phụ sang µg/m³ (tools/air.py);
+    số đo cũ hơn AIR_STALE_HOURS giờ thì nói rõ để khách không tưởng là số hiện tại."""
+    en = lang == "en"
+    obs = str(a.get("obs_time") or "")[11:16]
+    pm = a.get("pm25")
+    if pm is None:
+        pm_txt = ""
+    elif a.get("pm25_aqi") is not None:
+        pm_txt = (f", PM2.5 ≈{pm} µg/m³ (converted from sub-index {a['pm25_aqi']})" if en
+                  else f", PM2.5 ≈{pm} µg/m³ (quy đổi từ chỉ số phụ {a['pm25_aqi']})")
+    else:
+        pm_txt = f", PM2.5 {pm} µg/m³"
+    age = obs_age_hours(a.get("obs_time"), now) if obs else None
+    stale = ""
+    if age is not None and age >= AIR_STALE_HOURS:
+        h = int(age)
+        stale = (f" – reading is {h} hours old, current air may differ" if en
+                 else f" – số đo đã cũ {h} giờ, hiện tại có thể khác")
+    if en:
+        src = "WAQI station" if a.get("measured") else "Open-Meteo model"
+        at = f" at {obs}" if obs else ""
+        return f"• Air: AQI {a['aqi']}{pm_txt} – {src}{at}{stale}"
+    note = "" if a.get("measured") else " (AQI tính theo trung bình 24h, PM2.5 là giá trị giờ hiện tại)"
+    at = f", lúc {obs}" if obs else ""
+    return f"• Không khí: AQI {a['aqi']} ({a.get('level', 'không rõ')}){pm_txt} – {a.get('source', '')}{at}{note}{stale}"
+
+
 def answer_weather(ctx: dict, req: dict, now: datetime | None = None, loc: dict | None = None) -> str:
     """Thời tiết đúng NƠI (loc từ geocode, mặc định Hoàn Kiếm) và đúng NGÀY khách hỏi."""
     lang = req["lang"]
@@ -451,12 +482,7 @@ def answer_weather(ctx: dict, req: dict, now: datetime | None = None, loc: dict 
         lines = [f"Thời tiết {place} lúc {w['model_time'][11:16]} – {w['source']}{stale}",
                  f"• {c['desc']}, {c['temp']}°C (cảm giác {c['feels_like']}°C), độ ẩm {c['humidity']}%, gió {c['wind_kmh']} km/h, mưa {c['rain_mm']} mm"]
     if a.get("aqi") is not None:
-        if lang == "en":
-            lines.append(f"• Air: AQI {a['aqi']}, PM2.5 {a.get('pm25')} µg/m³ – {'WAQI station' if a.get('measured') else 'Open-Meteo model'}")
-        else:
-            note = "" if a.get("measured") else " (AQI tính theo trung bình 24h, PM2.5 là giá trị giờ hiện tại)"
-            lines.append(f"• Không khí: AQI {a['aqi']} ({a['level']}), PM2.5 {a.get('pm25')} µg/m³ – {a['source']}, "
-                         f"lúc {str(a.get('obs_time'))[11:16]}{note}")
+        lines.append(air_line(a, now, lang))
     nxt = [h for h in hourly_for_date(w, req["date"]) if h["time"][11:16] >= req["start"]][:6]
     if nxt:
         lab = "Next hours" if lang == "en" else "Các giờ tới"

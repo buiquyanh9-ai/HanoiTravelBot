@@ -329,19 +329,25 @@ def test_app_api_endpoints(monkeypatch):
         except urllib.error.HTTPError as e:
             return {"_code": e.code, **json.load(e)}
 
+    # Ngày lịch phải ở tương lai (API từ chối ngày đã qua): lấy thứ Bảy kế tiếp, không cố định ngày.
+    from datetime import timedelta
+    from hanoibot.config import now_hanoi
+    today = now_hanoi().date()
+    sat = (today + timedelta(days=(5 - today.weekday()) % 7 or 7)).isoformat()
+
     try:
         app = json.load(urllib.request.urlopen(base + "/api/app?lang=vi"))
         assert [t["id"] for t in app["tabs"]] == ["chat", "places", "weather", "planner", "about"]
         pl = json.load(urllib.request.urlopen(base + "/api/places?date=2026-11-23"))
         lang_bac = next(p for p in pl["places"] if p["id"] == "lang_bac")
         assert lang_bac["open_day"] is False and pl["day"] == "Thứ Hai"
-        out = post("/api/schedule", {"date": "2026-11-28", "start": "08:00", "end": "13:00", "people": 2,
+        out = post("/api/schedule", {"date": sat, "start": "08:00", "end": "13:00", "people": 2,
                                      "stops": [{"kind": "visit", "poi_id": "van_mieu", "minutes": 75},
                                                {"kind": "meal", "minutes": 60},
                                                {"kind": "visit", "poi_id": "hoa_lo", "minutes": 60}]})
         assert out["llm_calls"] == 0 and len(out["items"]) == 3 and "Văn Miếu" in out["text"]
         assert out["totals"]["people"] == 2
-        assert post("/api/schedule", {"date": "2026-11-28", "stops": [{"poi_id": "khong_co"}]})["_code"] == 400
+        assert post("/api/schedule", {"date": sat, "stops": [{"poi_id": "khong_co"}]})["_code"] == 400
         assert post("/api/schedule", {"date": "2026-02-30", "stops": [{"poi_id": "hoa_lo"}]})["_code"] == 400
     finally:
         srv.shutdown()

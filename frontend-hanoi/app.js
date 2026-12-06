@@ -73,7 +73,7 @@ function view(d){
   if(d.now){
     big=`${num(d.now.temp)}°`;head=`${d.now.desc.charAt(0).toUpperCase()+d.now.desc.slice(1)} · ${place}`;
     for(const f of [`Cảm giác ${num(d.now.feels_like)}°`,`Độ ẩm ${d.now.humidity}%`,`Gió ${num(d.now.wind_kmh)} km/h`])facts.append(el('li',null,f));
-    if(d.air){const li=el('li','wx-aqi');li.append(el('i',aqiClass(d.air.aqi)),document.createTextNode(`AQI ${d.air.aqi} · ${d.air.level||''}`));li.title=d.air.measured?'Đo tại trạm WAQI':'Ước tính mô hình';facts.append(li);}
+    if(d.air){const li=el('li','wx-aqi');li.append(el('i',aqiClass(d.air.aqi)),document.createTextNode(`AQI ${d.air.aqi} · ${d.air.level||''}`));const a=d.air,tip=[a.measured?'Đo tại trạm WAQI':'Ước tính mô hình'];if(a.time)tip.push(`lúc ${a.time}`);if(a.pm25!=null)tip.push(`PM2.5 ≈${num(a.pm25)} µg/m³`);if(a.stale){tip.push(`số đo cũ ${Math.floor(a.age_h)} giờ`);li.classList.add('stale');}li.title=tip.join(' · ');facts.append(li);}
   }else if(d.day_summary){
     const s=d.day_summary;big=`${Math.round(s.tmin)}–${Math.round(s.tmax)}°`;
     for(const f of [`Mưa tối đa ${s.rain_prob_max??'?'}%`,`Lượng mưa ${num(s.rain_mm)} mm`])facts.append(el('li',null,f));

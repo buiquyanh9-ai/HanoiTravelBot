@@ -13,7 +13,7 @@ cd C:\VISUAL\HanoiTravelBot
 $env:PYTHONIOENCODING = "utf-8"
 python -m hanoibot.server --port 8000   # ứng dụng web nhiều tab: http://127.0.0.1:8000/
 python -m hanoibot.cli                  # chat trên terminal
-python -m pytest -q                     # 43 test offline, không cần mạng
+python -m pytest -q                     # 61 test offline, không cần mạng
 python -m evals.run_evals               # 16 kịch bản, gọi API thật, so với baseline chỉ dùng LLM
 python -m evals.stability --k 3         # độ ổn định pass@k / pass^k
 python -m evals.user_qa                 # 15 ca theo hành vi người dùng qua HTTP: nhiều lượt chat, ngày sai, ngân sách nhóm, hỏi tiếp thời tiết...
@@ -63,7 +63,7 @@ tin nhắn -> chặn injection (luật ViGuard có chuẩn hoá: bỏ dấu, tá
 |---|---|---|
 | Giờ mở cửa, vé, lưu ý tham quan | `data/pois.json`: 9 điểm, kiểm lại 22/11/2026 theo trang chính thức (Codex tra, có link); mỗi điểm có `confidence`, `sources`, `tips` | Bảng tự soạn, cần kiểm định kỳ |
 | Thời tiết | Open-Meteo | Ước tính từ mô hình |
-| AQI | WAQI, không có key thì dùng Open-Meteo | Đo thật tại trạm |
+| AQI | WAQI, không có key thì dùng Open-Meteo. PM2.5 của WAQI là chỉ số phụ, code quy đổi sang µg/m³ theo bảng US EPA; số đo cũ hơn 2 giờ thì câu trả lời ghi rõ | Đo thật tại trạm |
 | Mức đông | BestTime: dự báo theo giờ, cộng mức đông hiện tại nếu điểm đang mở | Dự báo; không có dữ liệu thì bot báo không có, không đoán |
 | Thời gian đi ô tô | TomTom Matrix Routing v2: 1 lần gọi cho mọi cặp điểm; hôm nay lấy giao thông hiện tại, ngày khác lấy dự báo | Thật hoặc dự báo |
 | Đi bộ, chi phí taxi, ăn uống | Công thức trong `tools/travel.py` và `costs.py` | Ước tính, có ghi rõ trong câu trả lời |
