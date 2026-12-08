@@ -1,5 +1,7 @@
 # HanoiTravelBot
 
+[![tests](https://github.com/buiquyanh9-ai/HanoiTravelBot/actions/workflows/tests.yml/badge.svg)](https://github.com/buiquyanh9-ai/HanoiTravelBot/actions/workflows/tests.yml)
+
 Agent lập và sửa lịch trình tham quan Hà Nội, trả lời tiếng Việt và tiếng Anh.
 
 - **LLM quyết định:** đi điểm nào, theo thứ tự nào, ở mỗi điểm bao lâu, nghỉ ăn ở đâu, và viết lời giải thích.
@@ -91,7 +93,7 @@ tin nhắn -> chặn injection (luật ViGuard có chuẩn hoá: bỏ dấu, tá
 
 - Lăng Bác có giờ theo mùa (mùa nóng 01/04–31/10 mở 07:30) và độ tin cậy **trung bình**: lịch Ban Quản lý Lăng + bản tin VTV 03/11/2026; ngày lễ chưa được mô hình riêng. Chưa xác nhận từ đơn vị quản lý: giá tour đêm và audio guide Hỏa Lò, mốc tháng giờ mùa hè phố đi bộ, thông báo riêng mùa đông 2026 của Văn Miếu.
 - Giá vé theo `ticket_rules` (tuổi, thẻ HSSV, chiều cao): chỉ miễn/giảm khi khách nói tuổi hoặc có thẻ; không đoán chiều cao, chưa biết tuổi thì tính như người lớn và nêu điều kiện.
-- Bộ eval nhỏ, mỗi kịch bản chạy 1 lần. Chưa đo độ dao động giữa các lần chạy bằng pass^k.
+- Bộ eval nhỏ (16 kịch bản, 15 ca QA người dùng) và do một người viết. Độ ổn định đã đo với k=3 (`runs/stability_20261122T011239.json`); chưa đo với k lớn hơn hay với model khác.
 - Chi phí taxi và ăn uống là ước tính theo công thức, không phải giá thật.
 
 `.env` chứa key thật và đã nằm trong `.gitignore`.
