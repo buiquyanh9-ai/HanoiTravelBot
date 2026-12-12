@@ -539,3 +539,11 @@ def test_early_end_suggests_open_places_instead_of_claiming_none(monkeypatch):
     res = bot.make_plan(req, ctx, NOW)
     warn = " ".join(res["check"]["warnings"])
     assert "Vẫn còn mở" in warn and "Văn Miếu" in warn and "không còn điểm phù hợp" not in warn
+
+
+def test_indoor_preference_detection():
+    from hanoibot.bot import indoor_pref
+    assert indoor_pref({"_text": "Chiều mai 14h-18h đi đâu trong nhà, ngân sách 300k"}) is True
+    assert indoor_pref({"preferences": "thích đi ngoài trời"}) is False
+    assert indoor_pref({"preferences": "indoor or outdoor, either"}) is None
+    assert indoor_pref({"_text": "Plan my day tomorrow"}) is None

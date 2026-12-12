@@ -60,6 +60,8 @@ T = {
     "on_break": {"vi": " – đang nghỉ trưa, mở lại lúc {t}", "en": " – on break, reopens {t}"},
     "ends_early_more": {"vi": "Lịch kết thúc lúc {e}, còn trống tới {end}. Vẫn còn mở trong khoảng này: {places} – nhắn \"thêm …\" để mình xếp vào.",
                         "en": "The plan ends at {e}, leaving time until {end}. Still open then: {places} – say \"add …\" and I'll fit it in."},
+    "ends_early_indoor": {"vi": "Lịch kết thúc lúc {e}, sớm hơn khung giờ của bạn ({w}): không còn điểm trong nhà nào trong danh mục đủ giờ mở.",
+                          "en": "The plan ends at {e}, before your {w} window ends: no other indoor site in the catalog has enough opening time left."},
     "ends_early": {"vi": "Lịch kết thúc lúc {e}, sớm hơn khung giờ của bạn ({w}): không còn điểm phù hợp đủ giờ mở. Hồ Gươm và phố cổ mở cả ngày nếu bạn muốn dạo thêm.",
                    "en": "The plan ends at {e}, before your {w} window ends: no other suitable site has enough opening time left. Hoan Kiem Lake and the Old Quarter are open all day if you want to stroll."},
     "conf": {"vi": "độ tin cậy", "en": "confidence"},

@@ -17,7 +17,7 @@ from email.utils import parsedate_to_datetime
 
 from . import areas
 from .app_manifest import APP_WORDS, answer_app, is_app_question
-from .catalog import answer_catalog, is_catalog_question
+from .catalog import FILTERS, answer_catalog, is_catalog_question
 from .config import HANOI_CENTER, now_hanoi
 from .dates import ambiguous_next_week, invalid_date, resolve_date
 from .guard import normalized as injection_rules
@@ -419,6 +419,14 @@ def answer_hours(req: dict, now: datetime, news: dict | None = None) -> str:
     return "\n".join(lines)
 
 
+def indoor_pref(req: dict) -> bool | None:
+    """True: khách muốn trong nhà; False: muốn ngoài trời; None: không nói (hoặc nói cả hai)."""
+    txt = fold(f"{req.get('preferences') or ''} {req.get('_text') or ''}")
+    inside = bool(re.search(FILTERS["indoor"], txt))
+    outside = bool(re.search(FILTERS["outdoor"], txt))
+    return inside if inside != outside else None
+
+
 AIR_STALE_HOURS = 2
 
 
@@ -737,13 +745,16 @@ def make_plan(req: dict, ctx: dict, now: datetime, use_validator: bool = True) -
             used = {i["poi_id"] for i in items if i.get("poi_id")} | set(req.get("avoid", []))
             s0 = int(last_end[:2]) * 60 + int(last_end[3:]) + 15
             e0 = int(req["end"][:2]) * 60 + int(req["end"][3:])
-            more = [p.display(req["lang"]) for p in pois.values() if p.id not in used and any(
+            place_pref = indoor_pref(req)  # khách hỏi "trong nhà" thì không gợi ý thêm điểm ngoài trời
+            more = [p.display(req["lang"]) for p in pois.values() if p.id not in used
+                    and (place_pref is None or p.indoor == place_pref) and any(
                 min(b.hour * 60 + b.minute, e0) - max(a.hour * 60 + a.minute, s0) >= 45 for a, b in p.intervals_on(d))]
             if more:
                 check["warnings"].append(t("ends_early_more", req["lang"], e=last_end, end=req["end"],
                                            places=", ".join(more[:4])))
             else:
-                check["warnings"].append(t("ends_early", req["lang"], e=last_end, w=f"{req['start']}-{req['end']}"))
+                key = "ends_early_indoor" if place_pref else "ends_early"
+                check["warnings"].append(t(key, req["lang"], e=last_end, w=f"{req['start']}-{req['end']}"))
     rest = [x for x in check["warnings"] if x not in closed_asked]
     check["warnings"] = closed_asked + sorted(rest, key=lambda x: not x.startswith("Không xếp được"))
     return {"plan": plan, "check": check, "repairs": attempts, "llm_calls": calls, "date": d.isoformat(),

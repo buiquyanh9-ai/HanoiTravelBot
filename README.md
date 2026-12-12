@@ -15,7 +15,7 @@ cd C:\VISUAL\HanoiTravelBot
 $env:PYTHONIOENCODING = "utf-8"
 python -m hanoibot.server --port 8000   # ứng dụng web nhiều tab: http://127.0.0.1:8000/
 python -m hanoibot.cli                  # chat trên terminal
-python -m pytest -q                     # 61 test offline, không cần mạng
+python -m pytest -q                     # 65 test offline, không cần mạng
 python -m evals.run_evals               # 16 kịch bản, gọi API thật, so với baseline chỉ dùng LLM
 python -m evals.stability --k 3         # độ ổn định pass@k / pass^k
 python -m evals.user_qa                 # 15 ca theo hành vi người dùng qua HTTP: nhiều lượt chat, ngày sai, ngân sách nhóm, hỏi tiếp thời tiết...
@@ -70,7 +70,7 @@ tin nhắn -> chặn injection (luật ViGuard có chuẩn hoá: bỏ dấu, tá
 | Thời gian đi ô tô | TomTom Matrix Routing v2: 1 lần gọi cho mọi cặp điểm; hôm nay lấy giao thông hiện tại, ngày khác lấy dự báo | Thật hoặc dự báo |
 | Đi bộ, chi phí taxi, ăn uống | Công thức trong `tools/travel.py` và `costs.py` | Ước tính, có ghi rõ trong câu trả lời |
 | Tin đóng cửa, sự kiện | Tavily, 14 ngày gần nhất, chỉ giữ tin có tên đúng địa điểm; tin có dấu hiệu injection bị bỏ | Người dùng tự kiểm |
-| LLM | OpenRouter `gpt-4o-mini`; lỗi thì chuyển sang OpenRouter key 2, rồi Gemini | |
+| LLM | OpenRouter `gpt-4o-mini`; lỗi thì chuyển sang OpenRouter key 2, rồi Gemini (`GEMINI_MODEL`, model ngừng thì tự thử `gemini-3.5-flash-lite`, `gemini-flash-lite-latest`). Nhà cung cấp lỗi key/hết hạn mức/model ngừng bị bỏ qua 10 phút | |
 
 ## Kết quả eval gần nhất (22/11/2026, 16 kịch bản, API thật)
 
